@@ -1,8 +1,9 @@
-import { Preloader } from '@krgaa/react-developer-burger-ui-components';
 import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { Route, Routes } from 'react-router-dom';
 
-import { useCreateOrderMutation, useGetIngredientsQuery } from '@/api/burgerApi';
+import { useCreateOrderMutation } from '@/api/burgerApi';
+import { Home } from '@/pages/home/home';
 import { clearConstructor } from '@/services/burgerConstructor/slice';
 import {
   clearSelectedIngredient,
@@ -10,8 +11,6 @@ import {
   selectIngredient,
 } from '@/services/selectedIngredient/slice';
 import { AppHeader } from '@components/app-header/app-header';
-import { BurgerConstructor } from '@components/burger-constructor/burger-constructor';
-import { BurgerIngredients } from '@components/burger-ingredients/burger-ingredients';
 
 import IngredientDetails from '../ingredient-details/ingredient-details';
 import Modal from '../modal/modal';
@@ -20,7 +19,6 @@ import OrderDetails from '../order-details/order-details';
 import styles from './app.module.css';
 
 export const App = () => {
-  const ingredientsQuery = useGetIngredientsQuery();
   const [createOrder, orderMutation] = useCreateOrderMutation();
 
   const dispatch = useDispatch();
@@ -54,21 +52,16 @@ export const App = () => {
   return (
     <div className={styles.app}>
       <AppHeader />
-      <h1 className={`${styles.title} text text_type_main-large mt-10 mb-5 pl-5`}>
-        Соберите бургер
-      </h1>
-      <main className={`${styles.main} pl-5 pr-5`}>
-        {ingredientsQuery.isLoading ? (
-          <Preloader />
-        ) : ingredientsQuery.error ? (
-          <p>Не удалось загрузить ингредиенты.</p>
-        ) : (
-          <>
-            <BurgerIngredients onIngredientClick={openIngredientModal} />
-            <BurgerConstructor submitOrder={submitOrder} />
-          </>
-        )}
-      </main>
+
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <Home onIngredientClick={openIngredientModal} submitOrder={submitOrder} />
+          }
+        />
+      </Routes>
+
       {activeModal === 'ingredient' && selectedIngredient && (
         <Modal title="Детали ингредиента" onClose={closeModal}>
           <IngredientDetails ingredient={selectedIngredient} />
