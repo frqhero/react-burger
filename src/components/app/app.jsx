@@ -1,18 +1,18 @@
 import { useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { Route, Routes } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
+import { Route, Routes, useLocation } from 'react-router-dom';
 
 import { useCreateOrderMutation } from '@/api/burgerApi';
 import { Home } from '@/pages/home/home';
+import { IngredientModal } from '@/pages/ingredient-modal/ingredient-modal';
+import { Ingredient } from '@/pages/ingredient/ingredient';
 import { clearConstructor } from '@/services/burgerConstructor/slice';
 import {
   clearSelectedIngredient,
-  getSelectedIngredient,
   selectIngredient,
 } from '@/services/selectedIngredient/slice';
 import { AppHeader } from '@components/app-header/app-header';
 
-import IngredientDetails from '../ingredient-details/ingredient-details';
 import Modal from '../modal/modal';
 import OrderDetails from '../order-details/order-details';
 
@@ -24,7 +24,6 @@ export const App = () => {
   const dispatch = useDispatch();
 
   const [activeModal, setActiveModal] = useState(null);
-  const selectedIngredient = useSelector(getSelectedIngredient);
 
   function closeModal() {
     dispatch(clearSelectedIngredient());
@@ -49,24 +48,29 @@ export const App = () => {
     createOrder(payload);
   }
 
+  const location = useLocation();
+  const backgroundLocation = location.state?.backgroundLocation;
+
   return (
     <div className={styles.app}>
       <AppHeader />
 
-      <Routes>
+      <Routes location={backgroundLocation || location}>
         <Route
           path="/"
           element={
             <Home onIngredientClick={openIngredientModal} submitOrder={submitOrder} />
           }
         />
+        <Route path="/ingredients/:id" element={<Ingredient />} />
       </Routes>
 
-      {activeModal === 'ingredient' && selectedIngredient && (
-        <Modal title="Детали ингредиента" onClose={closeModal}>
-          <IngredientDetails ingredient={selectedIngredient} />
-        </Modal>
+      {backgroundLocation && (
+        <Routes>
+          <Route path="/ingredients/:id" element={<IngredientModal />} />
+        </Routes>
       )}
+
       {activeModal === 'order' && (
         <Modal onClose={closeModal}>
           <OrderDetails orderMutation={orderMutation} />
