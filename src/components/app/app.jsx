@@ -3,9 +3,18 @@ import { useDispatch } from 'react-redux';
 import { Route, Routes, useLocation } from 'react-router-dom';
 
 import { useCreateOrderMutation } from '@/api/burgerApi';
+import { ForgotPasswordPage } from '@/pages/auth/forgot-password/forgot-password';
+import { LoginPage } from '@/pages/auth/login/login';
+import { RegisterPage } from '@/pages/auth/register/register';
+import { ResetPasswordPage } from '@/pages/auth/reset-password/reset-password';
+import { FeedPage } from '@/pages/feed/feed';
 import { Home } from '@/pages/home/home';
 import { IngredientModal } from '@/pages/ingredient-modal/ingredient-modal';
 import { Ingredient } from '@/pages/ingredient/ingredient';
+import { NotFoundPage } from '@/pages/not-found/not-found';
+import { ProfileFormPage } from '@/pages/profile/form/form';
+import { ProfileOrderPage } from '@/pages/profile/order/order';
+import { ProfilePage } from '@/pages/profile/profile/profile';
 import { clearConstructor } from '@/services/burgerConstructor/slice';
 import {
   clearSelectedIngredient,
@@ -63,6 +72,16 @@ export const App = () => {
           }
         />
         <Route path="/ingredients/:id" element={<Ingredient />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/profile" element={<ProfilePage />}>
+          <Route index element={<ProfileFormPage />} />
+          <Route path="orders" element={<ProfileOrderPage />} />
+        </Route>
+        <Route path="/feed" element={<FeedPage />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
 
       {backgroundLocation && (
