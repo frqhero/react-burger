@@ -1,16 +1,58 @@
 import { Button, Input } from '@krgaa/react-developer-burger-ui-components';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+
+import { useLoginMutation } from '@/api/burgerApi';
 
 import styles from '../auth.module.css';
 
+const initialValues = {
+  email: '',
+  password: '',
+};
+
 export const LoginPage = () => {
+  const [values, setValues] = useState(initialValues);
+  const [login] = useLoginMutation();
+
+  function handleChange(e) {
+    const input = e.target;
+    const value = input.value;
+    const name = input.name;
+
+    const newValues = {
+      ...values,
+      [name]: value,
+    };
+
+    setValues(newValues);
+  }
+
+  const onSubmit = (e) => {
+    e.preventDefault();
+    login(values);
+  };
+
   return (
     <main className={styles.container}>
       <section>
-        <form className={styles.form}>
+        <form className={styles.form} onSubmit={onSubmit}>
           <h1 className={`${styles.title} text text_type_main-medium`}>Вход</h1>
-          <Input placeholder="E-mail" type="email" />
-          <Input placeholder="Пароль" type="password" icon="ShowIcon" />
+          <Input
+            placeholder="E-mail"
+            type="email"
+            name="email"
+            value={values.email}
+            onChange={handleChange}
+          />
+          <Input
+            placeholder="Пароль"
+            type="password"
+            icon="ShowIcon"
+            name="password"
+            value={values.password}
+            onChange={handleChange}
+          />
           <Button extraClass={styles.button}>Войти</Button>
 
           <div className={`${styles.form_switch_container} mt-10`}>
@@ -26,7 +68,7 @@ export const LoginPage = () => {
               className={`${styles.form_switch} text text_type_main-default text_color_inactive`}
             >
               Забыли пароль?{' '}
-              <Link to="/login" className={styles.link}>
+              <Link to="/forgot-password" className={styles.link}>
                 Восстановить пароль
               </Link>
             </div>

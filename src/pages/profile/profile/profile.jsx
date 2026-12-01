@@ -1,8 +1,12 @@
 import { NavLink, Outlet } from 'react-router-dom';
 
+import { useLogoutMutation } from '@/api/burgerApi';
+
 import styles from './profile.module.css';
 
 export const ProfilePage = () => {
+  const [logout] = useLogoutMutation();
+
   return (
     <main className={`${styles.container} mt-30`}>
       <nav className={`${styles.navigation} mr-15`}>
@@ -28,7 +32,11 @@ export const ProfilePage = () => {
               История заказов
             </NavLink>
           </li>
-          <li className="text_color_inactive">Выход</li>
+          <li className="text_color_inactive">
+            <button className={styles.logout} onClick={() => logout()}>
+              Выход
+            </button>
+          </li>
         </ul>
         <p className="text text_type_main-default text_color_inactive mt-20">
           В этом разделе вы можете изменить свои персональные данные
