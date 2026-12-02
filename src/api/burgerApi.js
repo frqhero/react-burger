@@ -30,6 +30,7 @@ const registerQuery = {
   transformResponse: (response) => {
     localStorage.setItem('accessToken', response.accessToken);
     localStorage.setItem('refreshToken', response.refreshToken);
+    return response.user;
   },
 };
 
@@ -42,6 +43,7 @@ const loginQuery = {
   transformResponse: (response) => {
     localStorage.setItem('accessToken', response.accessToken);
     localStorage.setItem('refreshToken', response.refreshToken);
+    return response.user;
   },
 };
 

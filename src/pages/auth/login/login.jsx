@@ -1,8 +1,10 @@
 import { Button, Input } from '@krgaa/react-developer-burger-ui-components';
 import { useState } from 'react';
+import { useDispatch } from 'react-redux';
 import { Link } from 'react-router-dom';
 
 import { useLoginMutation } from '@/api/burgerApi';
+import { setUser } from '@/services/user/slice';
 
 import styles from '../auth.module.css';
 
@@ -14,6 +16,7 @@ const initialValues = {
 export const LoginPage = () => {
   const [values, setValues] = useState(initialValues);
   const [login] = useLoginMutation();
+  const dispatch = useDispatch();
 
   function handleChange(e) {
     const input = e.target;
@@ -28,9 +31,13 @@ export const LoginPage = () => {
     setValues(newValues);
   }
 
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault();
-    login(values);
+    const response = await login(values);
+
+    if (response.data) {
+      dispatch(setUser(response.data));
+    }
   };
 
   return (

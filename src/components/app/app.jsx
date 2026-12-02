@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { Route, Routes, useLocation } from 'react-router-dom';
 
@@ -20,10 +20,12 @@ import {
   clearSelectedIngredient,
   selectIngredient,
 } from '@/services/selectedIngredient/slice';
+import { checkUserAuth } from '@/services/user/actions';
 import { AppHeader } from '@components/app-header/app-header';
 
 import Modal from '../modal/modal';
 import OrderDetails from '../order-details/order-details';
+import { ProtectedRoute } from '../protected-route/protected-route';
 
 import styles from './app.module.css';
 
@@ -33,6 +35,10 @@ export const App = () => {
   const dispatch = useDispatch();
 
   const [activeModal, setActiveModal] = useState(null);
+
+  useEffect(() => {
+    dispatch(checkUserAuth());
+  }, [dispatch]);
 
   function closeModal() {
     dispatch(clearSelectedIngredient());
@@ -72,11 +78,23 @@ export const App = () => {
           }
         />
         <Route path="/ingredients/:id" element={<Ingredient />} />
-        <Route path="/register" element={<RegisterPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-        <Route path="/reset-password" element={<ResetPasswordPage />} />
-        <Route path="/profile" element={<ProfilePage />}>
+        <Route
+          path="/register"
+          element={<ProtectedRoute onlyUnAuth component={<RegisterPage />} />}
+        />
+        <Route
+          path="/login"
+          element={<ProtectedRoute onlyUnAuth component={<LoginPage />} />}
+        />
+        <Route
+          path="/forgot-password"
+          element={<ProtectedRoute onlyUnAuth component={<ForgotPasswordPage />} />}
+        />
+        <Route
+          path="/reset-password"
+          element={<ProtectedRoute onlyUnAuth component={<ResetPasswordPage />} />}
+        />
+        <Route path="/profile" element={<ProtectedRoute component={<ProfilePage />} />}>
           <Route index element={<ProfileFormPage />} />
           <Route path="orders" element={<ProfileOrderPage />} />
         </Route>

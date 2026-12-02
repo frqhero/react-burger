@@ -3,11 +3,13 @@ import { combineSlices, configureStore as createStore } from '@reduxjs/toolkit';
 import { burgerApi } from '../api/burgerApi.js';
 import { burgerConstructorSlice } from './burgerConstructor/slice.js';
 import { selectedIngredientSlice } from './selectedIngredient/slice.js';
+import { userSlice } from './user/slice.js';
 
 const rootReducer = combineSlices(
   burgerApi,
   selectedIngredientSlice,
-  burgerConstructorSlice
+  burgerConstructorSlice,
+  userSlice
 );
 
 export const configureStore = (initialState) => {

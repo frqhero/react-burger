@@ -1,11 +1,21 @@
+import { useDispatch } from 'react-redux';
 import { NavLink, Outlet } from 'react-router-dom';
 
 import { useLogoutMutation } from '@/api/burgerApi';
+import { setUser } from '@/services/user/slice';
 
 import styles from './profile.module.css';
 
 export const ProfilePage = () => {
   const [logout] = useLogoutMutation();
+  const dispatch = useDispatch();
+
+  const onClick = async () => {
+    const rtkResult = await logout();
+    if (!rtkResult.error) {
+      dispatch(setUser(null));
+    }
+  };
 
   return (
     <main className={`${styles.container} mt-30`}>
@@ -33,7 +43,7 @@ export const ProfilePage = () => {
             </NavLink>
           </li>
           <li className="text_color_inactive">
-            <button className={styles.logout} onClick={() => logout()}>
+            <button className={styles.logout} onClick={onClick}>
               Выход
             </button>
           </li>

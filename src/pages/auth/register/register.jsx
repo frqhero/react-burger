@@ -1,8 +1,10 @@
 import { Button, Input } from '@krgaa/react-developer-burger-ui-components';
 import { useState } from 'react';
+import { useDispatch } from 'react-redux';
 import { Link } from 'react-router-dom';
 
 import { useRegisterMutation } from '@/api/burgerApi';
+import { setUser } from '@/services/user/slice';
 
 import styles from '../auth.module.css';
 
@@ -15,6 +17,7 @@ const initialValues = {
 export const RegisterPage = () => {
   const [values, setValues] = useState(initialValues);
   const [register] = useRegisterMutation();
+  const dispatch = useDispatch();
 
   function handleChange(e) {
     const input = e.target;
@@ -29,9 +32,13 @@ export const RegisterPage = () => {
     setValues(newValues);
   }
 
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault();
-    register(values);
+    const response = await register(values);
+
+    if (response.data) {
+      dispatch(setUser(response.data));
+    }
   };
 
   return (
