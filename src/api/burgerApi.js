@@ -57,6 +57,22 @@ const logoutQuery = {
   },
 };
 
+const forgotPassword = {
+  query: (email) => ({
+    url: '/password-reset',
+    method: 'POST',
+    body: { email },
+  }),
+};
+
+const passwordReset = {
+  query: (values) => ({
+    url: '/password-reset/reset',
+    method: 'POST',
+    body: values,
+  }),
+};
+
 const getUser = {
   query: () => ({
     url: '/auth/user',
@@ -130,6 +146,8 @@ export const burgerApi = createApi({
     register: builder.mutation(registerQuery),
     login: builder.mutation(loginQuery),
     logout: builder.mutation(logoutQuery),
+    forgotPassword: builder.mutation(forgotPassword),
+    passwordReset: builder.mutation(passwordReset),
     getUser: builder.query(getUser),
   }),
 });
@@ -140,5 +158,7 @@ export const {
   useRegisterMutation,
   useLoginMutation,
   useLogoutMutation,
+  useForgotPasswordMutation,
+  usePasswordResetMutation,
   useLazyGetUserQuery,
 } = burgerApi;
