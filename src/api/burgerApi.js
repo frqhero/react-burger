@@ -85,6 +85,17 @@ const getUser = {
   },
 };
 
+const patchUser = {
+  query: (values) => ({
+    url: '/auth/user',
+    method: 'PATCH',
+    body: values,
+  }),
+  transformResponse: (response) => {
+    return response.user;
+  },
+};
+
 const baseQuery = fetchBaseQuery({ baseUrl });
 
 const fetchBaseQueryWrapper = async (args, api, extraOptions) => {
@@ -151,6 +162,7 @@ export const burgerApi = createApi({
     forgotPassword: builder.mutation(forgotPassword),
     passwordReset: builder.mutation(passwordReset),
     getUser: builder.query(getUser),
+    patchUser: builder.mutation(patchUser),
   }),
 });
 
@@ -163,4 +175,5 @@ export const {
   useForgotPasswordMutation,
   usePasswordResetMutation,
   useLazyGetUserQuery,
+  usePatchUserMutation,
 } = burgerApi;
