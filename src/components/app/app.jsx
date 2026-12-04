@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useDispatch } from 'react-redux';
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 
 import { useCreateOrderMutation } from '@/api/burgerApi';
 import { ForgotPasswordPage } from '@/pages/auth/forgot-password/forgot-password';
@@ -21,6 +21,7 @@ import {
   selectIngredient,
 } from '@/services/selectedIngredient/slice';
 import { checkUserAuth } from '@/services/user/actions';
+import { selectUser } from '@/services/user/slice';
 import { AppHeader } from '@components/app-header/app-header';
 
 import Modal from '../modal/modal';
@@ -35,6 +36,9 @@ export const App = () => {
   const dispatch = useDispatch();
 
   const [activeModal, setActiveModal] = useState(null);
+
+  const user = useSelector(selectUser);
+  const navigate = useNavigate();
 
   useEffect(() => {
     dispatch(checkUserAuth());
@@ -54,6 +58,11 @@ export const App = () => {
   }
 
   function submitOrder(bun, ingredients) {
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+
     setActiveModal('order');
 
     const ingredientIds = ingredients.map((ingredient) => ingredient._id);
