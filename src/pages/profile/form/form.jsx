@@ -1,8 +1,8 @@
 import { Button, Input } from '@krgaa/react-developer-burger-ui-components';
-import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
 import { usePatchUserMutation } from '@/api/burgerApi';
+import { useForm } from '@/hooks/useForm';
 import { selectUser, setUser } from '@/services/user/slice';
 
 import styles from '../../auth/auth.module.css';
@@ -10,25 +10,12 @@ import formStyles from './form.module.css';
 
 export const ProfileFormPage = () => {
   const user = useSelector(selectUser);
-  const [values, setValues] = useState({ ...user, password: '' });
+  const { values, handleChange, setValues } = useForm({ ...user, password: '' });
   const [patchUser] = usePatchUserMutation();
   const dispatch = useDispatch();
 
   const isChanged =
     values.name !== user.name || values.email !== user.email || values.password !== '';
-
-  function handleChange(e) {
-    const input = e.target;
-    const value = input.value;
-    const name = input.name;
-
-    const newValues = {
-      ...values,
-      [name]: value,
-    };
-
-    setValues(newValues);
-  }
 
   function onCancel() {
     setValues({ ...user, password: '' });

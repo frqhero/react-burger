@@ -1,23 +1,19 @@
 import { Button, Input } from '@krgaa/react-developer-burger-ui-components';
-import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { useForgotPasswordMutation } from '@/api/burgerApi';
+import { useForm } from '@/hooks/useForm';
 
 import styles from '../auth.module.css';
 
 export const ForgotPasswordPage = () => {
+  const { values, handleChange } = useForm({ email: '' });
   const [forgotPassword] = useForgotPasswordMutation();
-  const [email, setEmail] = useState('');
   const navigate = useNavigate();
-
-  const onChange = (e) => {
-    setEmail(e.target.value);
-  };
 
   const onSubmit = async (e) => {
     e.preventDefault();
-    const response = await forgotPassword(email);
+    const response = await forgotPassword(values.email);
     if (response.data?.success) {
       localStorage.setItem('passwordResetAllowed', 'true');
       navigate('/reset-password');
@@ -34,8 +30,9 @@ export const ForgotPasswordPage = () => {
           <Input
             placeholder="Укажите e-mail"
             type="email"
-            value={email}
-            onChange={onChange}
+            value={values.email}
+            onChange={handleChange}
+            name="email"
           />
           <Button extraClass={styles.button}>Восстановить</Button>
 
@@ -44,7 +41,7 @@ export const ForgotPasswordPage = () => {
               className={`${styles.form_switch} text text_type_main-default text_color_inactive`}
             >
               Вспомнили пароль?{' '}
-              <Link to="/register" className={styles.link}>
+              <Link to="/login" className={styles.link}>
                 Войти
               </Link>
             </div>

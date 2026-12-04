@@ -1,36 +1,23 @@
 import { Button, Input } from '@krgaa/react-developer-burger-ui-components';
-import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 
 import { usePasswordResetMutation } from '@/api/burgerApi';
+import { useForm } from '@/hooks/useForm';
 
 import styles from '../auth.module.css';
 
-const initialState = {
+const initialValues = {
   password: '',
   token: '',
 };
 
 export const ResetPasswordPage = () => {
-  const [values, setValues] = useState(initialState);
+  const { values, handleChange } = useForm(initialValues);
   const [passwordReset] = usePasswordResetMutation();
   const navigate = useNavigate();
 
   if (localStorage.getItem('passwordResetAllowed') !== 'true') {
     return <Navigate to="/forgot-password" replace />;
-  }
-
-  function handleChange(e) {
-    const input = e.target;
-    const value = input.value;
-    const name = input.name;
-
-    const newValues = {
-      ...values,
-      [name]: value,
-    };
-
-    setValues(newValues);
   }
 
   const onSubmit = async (e) => {
