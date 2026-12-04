@@ -1,32 +1,48 @@
-import { Preloader } from '@krgaa/react-developer-burger-ui-components';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 
-import { useCreateOrderMutation, useGetIngredientsQuery } from '@/api/burgerApi';
+import { useCreateOrderMutation } from '@/api/burgerApi';
+import { ForgotPasswordPage } from '@/pages/auth/forgot-password/forgot-password';
+import { LoginPage } from '@/pages/auth/login/login';
+import { RegisterPage } from '@/pages/auth/register/register';
+import { ResetPasswordPage } from '@/pages/auth/reset-password/reset-password';
+import { FeedPage } from '@/pages/feed/feed';
+import { Home } from '@/pages/home/home';
+import { IngredientModal } from '@/pages/ingredient-modal/ingredient-modal';
+import { Ingredient } from '@/pages/ingredient/ingredient';
+import { NotFoundPage } from '@/pages/not-found/not-found';
+import { ProfileFormPage } from '@/pages/profile/form/form';
+import { ProfileOrderPage } from '@/pages/profile/order/order';
+import { ProfilePage } from '@/pages/profile/profile/profile';
 import { clearConstructor } from '@/services/burgerConstructor/slice';
 import {
   clearSelectedIngredient,
-  getSelectedIngredient,
   selectIngredient,
 } from '@/services/selectedIngredient/slice';
+import { checkUserAuth } from '@/services/user/actions';
+import { selectUser } from '@/services/user/slice';
 import { AppHeader } from '@components/app-header/app-header';
-import { BurgerConstructor } from '@components/burger-constructor/burger-constructor';
-import { BurgerIngredients } from '@components/burger-ingredients/burger-ingredients';
 
-import IngredientDetails from '../ingredient-details/ingredient-details';
 import Modal from '../modal/modal';
 import OrderDetails from '../order-details/order-details';
+import { ProtectedRoute } from '../protected-route/protected-route';
 
 import styles from './app.module.css';
 
 export const App = () => {
-  const ingredientsQuery = useGetIngredientsQuery();
   const [createOrder, orderMutation] = useCreateOrderMutation();
 
   const dispatch = useDispatch();
 
   const [activeModal, setActiveModal] = useState(null);
-  const selectedIngredient = useSelector(getSelectedIngredient);
+
+  const user = useSelector(selectUser);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    dispatch(checkUserAuth());
+  }, [dispatch]);
 
   function closeModal() {
     dispatch(clearSelectedIngredient());
@@ -42,6 +58,11 @@ export const App = () => {
   }
 
   function submitOrder(bun, ingredients) {
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+
     setActiveModal('order');
 
     const ingredientIds = ingredients.map((ingredient) => ingredient._id);
@@ -51,29 +72,51 @@ export const App = () => {
     createOrder(payload);
   }
 
+  const location = useLocation();
+  const backgroundLocation = location.state?.backgroundLocation;
+
   return (
     <div className={styles.app}>
       <AppHeader />
-      <h1 className={`${styles.title} text text_type_main-large mt-10 mb-5 pl-5`}>
-        Соберите бургер
-      </h1>
-      <main className={`${styles.main} pl-5 pr-5`}>
-        {ingredientsQuery.isLoading ? (
-          <Preloader />
-        ) : ingredientsQuery.error ? (
-          <p>Не удалось загрузить ингредиенты.</p>
-        ) : (
-          <>
-            <BurgerIngredients onIngredientClick={openIngredientModal} />
-            <BurgerConstructor submitOrder={submitOrder} />
-          </>
-        )}
-      </main>
-      {activeModal === 'ingredient' && selectedIngredient && (
-        <Modal title="Детали ингредиента" onClose={closeModal}>
-          <IngredientDetails ingredient={selectedIngredient} />
-        </Modal>
+
+      <Routes location={backgroundLocation || location}>
+        <Route
+          path="/"
+          element={
+            <Home onIngredientClick={openIngredientModal} submitOrder={submitOrder} />
+          }
+        />
+        <Route path="/ingredients/:id" element={<Ingredient />} />
+        <Route
+          path="/register"
+          element={<ProtectedRoute onlyUnAuth component={<RegisterPage />} />}
+        />
+        <Route
+          path="/login"
+          element={<ProtectedRoute onlyUnAuth component={<LoginPage />} />}
+        />
+        <Route
+          path="/forgot-password"
+          element={<ProtectedRoute onlyUnAuth component={<ForgotPasswordPage />} />}
+        />
+        <Route
+          path="/reset-password"
+          element={<ProtectedRoute onlyUnAuth component={<ResetPasswordPage />} />}
+        />
+        <Route path="/profile" element={<ProtectedRoute component={<ProfilePage />} />}>
+          <Route index element={<ProfileFormPage />} />
+          <Route path="orders" element={<ProfileOrderPage />} />
+        </Route>
+        <Route path="/feed" element={<FeedPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+
+      {backgroundLocation && (
+        <Routes>
+          <Route path="/ingredients/:id" element={<IngredientModal />} />
+        </Routes>
       )}
+
       {activeModal === 'order' && (
         <Modal onClose={closeModal}>
           <OrderDetails orderMutation={orderMutation} />
