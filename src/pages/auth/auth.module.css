@@ -1,0 +1,42 @@
+.container {
+  width: 480px;
+  margin-top: 180px;
+  margin-inline: auto;
+}
+
+.title {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 30px;
+  text-align: center;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.button {
+  align-self: center;
+}
+
+.form_switch {
+  margin: 0;
+  text-align: center;
+
+  /* margin-top: 60px; */
+}
+
+.link {
+  color: #4c4cff;
+  text-decoration: none;
+}
+
+.form_switch_container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 56px;
+}

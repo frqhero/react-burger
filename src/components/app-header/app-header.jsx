@@ -4,31 +4,71 @@ import {
   ProfileIcon,
   Logo,
 } from '@krgaa/react-developer-burger-ui-components';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 
 import styles from './app-header.module.css';
 
 export const AppHeader = () => {
+  const { pathname } = useLocation();
+
+  const linkClass = (active) => `${styles.link} ${active ? styles.link_active : ''}`;
+
   return (
     <header className={styles.header}>
       <nav className={`${styles.menu} p-4`}>
         <div className={styles.menu_part_left}>
           {/* Тут должны быть ссылки, а не например кнопки или абзацы */}
-          <a href="/" className={`${styles.link} ${styles.link_active}`}>
-            <BurgerIcon type="primary" />
-            <p className="text text_type_main-default ml-2">Конструктор</p>
-          </a>
-          <a href="/feed" className={`${styles.link} ml-10`}>
-            <ListIcon type="secondary" />
-            <p className="text text_type_main-default ml-2">Лента заказов</p>
-          </a>
+          <NavLink
+            to="/"
+            className={({ isActive }) =>
+              linkClass(isActive || pathname.startsWith('/ingredients/'))
+            }
+          >
+            {({ isActive }) => (
+              <>
+                <BurgerIcon
+                  type={
+                    isActive || pathname.startsWith('/ingredients/')
+                      ? 'primary'
+                      : 'secondary'
+                  }
+                />
+                <p className="text text_type_main-default ml-2">Конструктор</p>
+              </>
+            )}
+          </NavLink>
+
+          <NavLink
+            to="/feed"
+            className={({ isActive }) => `${linkClass(isActive)} ml-10`}
+          >
+            {({ isActive }) => (
+              <>
+                <ListIcon type={isActive ? 'primary' : 'secondary'} />
+                <p className="text text_type_main-default ml-2">Лента заказов</p>
+              </>
+            )}
+          </NavLink>
         </div>
         <div className={styles.logo}>
-          <Logo />
+          <Link to="/">
+            <Logo />
+          </Link>
         </div>
-        <a href="/profile" className={`${styles.link} ${styles.link_position_last}`}>
-          <ProfileIcon type="secondary" />
-          <p className="text text_type_main-default ml-2">Личный кабинет</p>
-        </a>
+
+        <NavLink
+          to="/profile"
+          className={({ isActive }) =>
+            `${linkClass(isActive)} ${styles.link_position_last}`
+          }
+        >
+          {({ isActive }) => (
+            <>
+              <ProfileIcon type={isActive ? 'primary' : 'secondary'} />
+              <p className="text text_type_main-default ml-2">Личный кабинет</p>
+            </>
+          )}
+        </NavLink>
       </nav>
     </header>
   );

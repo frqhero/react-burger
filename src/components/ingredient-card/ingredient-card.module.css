@@ -20,3 +20,8 @@
 .tall-text {
   min-height: 48px;
 }
+
+.link {
+  color: inherit;
+  text-decoration: none;
+}
