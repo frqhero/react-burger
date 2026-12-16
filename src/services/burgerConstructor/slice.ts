@@ -1,6 +1,18 @@
-import { createSelector, createSlice, nanoid } from '@reduxjs/toolkit';
+import {
+  createSelector,
+  createSlice,
+  nanoid,
+  type PayloadAction,
+} from '@reduxjs/toolkit';
 
-const initialState = {
+import type { TConstructorIngredient, TIngredient } from '@/types';
+
+type TConstructorState = {
+  bun: TConstructorIngredient | null;
+  ingredients: TConstructorIngredient[];
+};
+
+const initialState: TConstructorState = {
   bun: null,
   ingredients: [],
 };
@@ -10,7 +22,7 @@ export const burgerConstructorSlice = createSlice({
   initialState,
   reducers: {
     addIngredient: {
-      reducer: (state, action) => {
+      reducer: (state, action: PayloadAction<TConstructorIngredient>) => {
         const item = action.payload;
         const itsBun = item.type === 'bun';
         if (itsBun) {
@@ -19,19 +31,22 @@ export const burgerConstructorSlice = createSlice({
           state.ingredients.push(item);
         }
       },
-      prepare: (item) => ({
+      prepare: (item: TIngredient) => ({
         payload: {
           ...item,
           uniqueId: nanoid(),
         },
       }),
     },
-    removeIngredient: (state, action) => {
+    removeIngredient: (state, action: PayloadAction<string>) => {
       state.ingredients = state.ingredients.filter(
         (el) => el.uniqueId !== action.payload
       );
     },
-    reorderIngredients: (state, action) => {
+    reorderIngredients: (
+      state,
+      action: PayloadAction<{ draggedId: string; targetId: string }>
+    ) => {
       const draggedIndex = state.ingredients.findIndex(
         (el) => el.uniqueId === action.payload.draggedId
       );
@@ -59,7 +74,7 @@ export const { getBun, getIngredients } = burgerConstructorSlice.selectors;
 export const getConstructorCounts = createSelector(
   [getBun, getIngredients],
   (bun, ingredients) => {
-    const counts = {};
+    const counts: Record<string, number> = {};
     if (bun !== null) {
       counts[bun._id] = 2;
     }

@@ -1,6 +1,13 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
-const initialState = {
+import type { TUser } from '@/types';
+
+type TUserState = {
+  user: null | TUser;
+  isAuthChecked: boolean;
+};
+
+const initialState: TUserState = {
   user: null,
   isAuthChecked: false,
 };
@@ -9,10 +16,10 @@ export const userSlice = createSlice({
   name: 'user',
   initialState,
   reducers: {
-    setUser: (state, action) => {
+    setUser: (state, action: PayloadAction<null | TUser>) => {
       state.user = action.payload;
     },
-    setIsAuthChecked: (state, action) => {
+    setIsAuthChecked: (state, action: PayloadAction<boolean>) => {
       state.isAuthChecked = action.payload;
     },
   },

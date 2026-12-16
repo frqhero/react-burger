@@ -1,6 +1,12 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
-const initialState = {
+import type { TIngredient } from '@/types';
+
+type TSelectedIngredientState = {
+  selectedIngredient: null | TIngredient;
+};
+
+const initialState: TSelectedIngredientState = {
   selectedIngredient: null,
 };
 
@@ -8,7 +14,7 @@ export const selectedIngredientSlice = createSlice({
   name: 'selectedIngredient',
   initialState,
   reducers: {
-    selectIngredient: (state, action) => {
+    selectIngredient: (state, action: PayloadAction<TIngredient>) => {
       state.selectedIngredient = action.payload;
     },
     clearSelectedIngredient: (state) => {
