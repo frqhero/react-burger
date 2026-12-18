@@ -18,3 +18,17 @@ export type TUser = {
   email: string;
   name: string;
 };
+
+export type TAuthResponse = {
+  success: boolean;
+  accessToken: string;
+  refreshToken: string;
+  user: TUser;
+};
+
+export type TUserResponse = {
+  success: boolean;
+  user: TUser;
+};
+
+export type TRefreshResponse = Omit<TAuthResponse, 'user'>;

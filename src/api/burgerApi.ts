@@ -1,20 +1,37 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import {
+  createApi,
+  fetchBaseQuery,
+  type BaseQueryFn,
+  type FetchArgs,
+  type FetchBaseQueryError,
+} from '@reduxjs/toolkit/query/react';
 
 import { API_URL } from '@/utils/constants';
+
+import type {
+  TAuthResponse,
+  TIngredient,
+  TRefreshResponse,
+  TUser,
+  TUserResponse,
+} from '@/types';
 
 const baseUrl = API_URL + '/api';
 
 const ingredientsQuery = {
-  query: () => {
+  query: (): FetchArgs => {
     return {
       url: '/ingredients',
     };
   },
-  transformResponse: (response) => response.data,
+  transformResponse: (response: {
+    success: boolean;
+    data: TIngredient[];
+  }): TIngredient[] => response.data,
 };
 
 const createOrderQuery = {
-  query: (orderData) => ({
+  query: (orderData: { ingredients: string[] }): FetchArgs => ({
     url: '/orders',
     method: 'POST',
     body: orderData,
@@ -22,12 +39,12 @@ const createOrderQuery = {
 };
 
 const registerQuery = {
-  query: (values) => ({
+  query: (values: TUser & { password: string }): FetchArgs => ({
     url: '/auth/register',
     method: 'POST',
     body: values,
   }),
-  transformResponse: (response) => {
+  transformResponse: (response: TAuthResponse): TUser => {
     localStorage.setItem('accessToken', response.accessToken);
     localStorage.setItem('refreshToken', response.refreshToken);
     return response.user;
@@ -35,12 +52,12 @@ const registerQuery = {
 };
 
 const loginQuery = {
-  query: (values) => ({
+  query: (values: { email: string; password: string }): FetchArgs => ({
     url: '/auth/login',
     method: 'POST',
     body: values,
   }),
-  transformResponse: (response) => {
+  transformResponse: (response: TAuthResponse): TUser => {
     localStorage.setItem('accessToken', response.accessToken);
     localStorage.setItem('refreshToken', response.refreshToken);
     return response.user;
@@ -48,19 +65,19 @@ const loginQuery = {
 };
 
 const logoutQuery = {
-  query: () => ({
+  query: (): FetchArgs => ({
     url: '/auth/logout',
     method: 'POST',
     body: { token: localStorage.getItem('refreshToken') },
   }),
-  transformResponse: () => {
+  transformResponse: (): void => {
     localStorage.removeItem('accessToken');
     localStorage.removeItem('refreshToken');
   },
 };
 
 const forgotPassword = {
-  query: (email) => ({
+  query: (email: string): FetchArgs => ({
     url: '/password-reset',
     method: 'POST',
     body: { email },
@@ -68,7 +85,7 @@ const forgotPassword = {
 };
 
 const passwordReset = {
-  query: (values) => ({
+  query: (values: { password: string; token: string }): FetchArgs => ({
     url: '/password-reset/reset',
     method: 'POST',
     body: values,
@@ -76,35 +93,37 @@ const passwordReset = {
 };
 
 const getUser = {
-  query: () => ({
+  query: (): FetchArgs => ({
     url: '/auth/user',
     method: 'GET',
   }),
-  transformResponse: (response) => {
+  transformResponse: (response: TUserResponse): TUser => {
     return response.user;
   },
 };
 
 const patchUser = {
-  query: (values) => ({
+  query: (values: TUser & { password: string }): FetchArgs => ({
     url: '/auth/user',
     method: 'PATCH',
     body: values,
   }),
-  transformResponse: (response) => {
+  transformResponse: (response: TUserResponse): TUser => {
     return response.user;
   },
 };
 
 const baseQuery = fetchBaseQuery({ baseUrl });
 
-const fetchBaseQueryWrapper = async (args, api, extraOptions) => {
+const fetchBaseQueryWrapper: BaseQueryFn<
+  FetchArgs,
+  unknown,
+  FetchBaseQueryError
+> = async (args, api, extraOptions) => {
   const { url, method = 'GET', ...rest } = args;
   const token = localStorage.getItem('accessToken');
 
-  const headers = {
-    'Content-Type': 'application/json',
-  };
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
 
   if (token) {
     headers.authorization = token;
@@ -119,8 +138,15 @@ const fetchBaseQueryWrapper = async (args, api, extraOptions) => {
 
   const result = await baseQuery(options, api, extraOptions);
 
-  const error = result.error;
-  if (!(error?.status === 403 && error?.data?.message === 'jwt expired')) {
+  const data = result.error?.data;
+  const isJwtExpired =
+    result.error?.status === 403 &&
+    typeof data === 'object' &&
+    data !== null &&
+    'message' in data &&
+    data.message === 'jwt expired';
+
+  if (!isJwtExpired) {
     return result;
   }
 
@@ -143,10 +169,12 @@ const fetchBaseQueryWrapper = async (args, api, extraOptions) => {
     return refreshResult;
   }
 
-  localStorage.setItem('accessToken', refreshResult.data.accessToken);
-  localStorage.setItem('refreshToken', refreshResult.data.refreshToken);
+  const tokens = refreshResult.data as TRefreshResponse;
 
-  options.headers.authorization = refreshResult.data.accessToken;
+  localStorage.setItem('accessToken', tokens.accessToken);
+  localStorage.setItem('refreshToken', tokens.refreshToken);
+
+  headers.authorization = tokens.accessToken;
   return await baseQuery(options, api, extraOptions);
 };
 

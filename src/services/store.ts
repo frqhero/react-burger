@@ -1,7 +1,7 @@
 import { combineSlices, configureStore as createStore } from '@reduxjs/toolkit';
 import { useDispatch } from 'react-redux';
 
-import { burgerApi } from '../api/burgerApi.js';
+import { burgerApi } from '../api/burgerApi';
 import { burgerConstructorSlice } from './burgerConstructor/slice';
 import { selectedIngredientSlice } from './selectedIngredient/slice';
 import { userSlice } from './user/slice';
