@@ -1,6 +1,14 @@
+import type { ReactNode } from 'react';
+
+import type { TIngredient } from '@/types';
+
 import styles from './ingredient-details.module.css';
 
-export default function IngredientDetails({ ingredient }) {
+type Props = {
+  ingredient: TIngredient;
+};
+
+export default function IngredientDetails({ ingredient }: Props): ReactNode {
   return (
     <div className={styles.ingredient_info}>
       <img src={ingredient.image_large} alt={ingredient.name} />

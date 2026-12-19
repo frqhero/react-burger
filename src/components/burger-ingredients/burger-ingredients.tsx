@@ -1,15 +1,21 @@
 import { Tab } from '@krgaa/react-developer-burger-ui-components';
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 
 import { useGetIngredientsQuery } from '@/api/burgerApi';
 
 import IngredientCard from '../ingredient-card/ingredient-card';
 
+import type { TIngredient } from '@/types';
+
 import styles from './burger-ingredients.module.css';
 
-export const BurgerIngredients = ({ onIngredientClick }) => {
+type Props = {
+  onIngredientClick: (item: TIngredient) => void;
+};
+
+export const BurgerIngredients = ({ onIngredientClick }: Props): ReactNode => {
   const ingredientsQuery = useGetIngredientsQuery();
-  const ingredients = ingredientsQuery.data;
+  const ingredients = ingredientsQuery.data ?? [];
 
   const buns = ingredients.filter((element) => {
     return element.type === 'bun';
@@ -23,13 +29,21 @@ export const BurgerIngredients = ({ onIngredientClick }) => {
     return element.type === 'main';
   });
 
-  const bunRef = useRef(null);
-  const sauceRef = useRef(null);
-  const mainRef = useRef(null);
-  const containerRef = useRef(null);
+  const bunRef = useRef<HTMLHeadingElement>(null);
+  const sauceRef = useRef<HTMLHeadingElement>(null);
+  const mainRef = useRef<HTMLHeadingElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const [activeTab, setActiveTab] = useState('bun');
 
-  const handleOnScroll = () => {
+  const handleOnScroll = (): void => {
+    if (
+      containerRef.current === null ||
+      bunRef.current === null ||
+      sauceRef.current === null ||
+      mainRef.current === null
+    ) {
+      return;
+    }
     const containerTop = containerRef.current.getBoundingClientRect().top;
 
     const bunTop = bunRef.current.getBoundingClientRect().top;

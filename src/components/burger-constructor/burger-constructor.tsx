@@ -16,14 +16,31 @@ import {
 
 import { ConstructorFilling } from '../constructor-filling/constructor-filling';
 
+import type { ReactNode } from 'react';
+
+import type { TConstructorIngredient, TIngredient } from '@/types';
+
 import styles from './burger-constructor.module.css';
 
-export const BurgerConstructor = ({ submitOrder }) => {
+type Props = {
+  submitOrder: (
+    bun: TConstructorIngredient,
+    ingredients: TConstructorIngredient[]
+  ) => void;
+};
+
+export const BurgerConstructor = ({ submitOrder }: Props): ReactNode => {
   const dispatch = useDispatch();
 
-  const [{ isOver, draggedItem }, dropTarget] = useDrop({
+  const [{ isOver, draggedItem }, dropTarget] = useDrop<
+    TIngredient,
+    unknown,
+    { isOver: boolean; draggedItem: TIngredient | null }
+  >({
     accept: 'ingredient',
-    drop: (item) => dispatch(addIngredient(item)),
+    drop: (item) => {
+      dispatch(addIngredient(item));
+    },
     collect: (monitor) => ({
       isOver: monitor.isOver(),
       draggedItem: monitor.getItem(),
@@ -37,7 +54,12 @@ export const BurgerConstructor = ({ submitOrder }) => {
 
   return (
     <section className={`${styles.burger_constructor}`}>
-      <div className={`${styles.burger_components} ml-4`} ref={dropTarget}>
+      <div
+        className={`${styles.burger_components} ml-4`}
+        ref={(node) => {
+          dropTarget(node);
+        }}
+      >
         {bun === null ? (
           <div
             className={`${styles.placeholder} ${styles.top_bun} ml-8 ${isOver && draggedItem?.type === 'bun' ? styles.highlight : ''}`}
@@ -102,7 +124,10 @@ export const BurgerConstructor = ({ submitOrder }) => {
           size="large"
           type="primary"
           disabled={bun === null}
-          onClick={() => submitOrder(bun, ingredients)}
+          onClick={() => {
+            if (bun !== null) submitOrder(bun, ingredients);
+          }}
+          htmlType="button"
         >
           Оформить заказ
         </Button>

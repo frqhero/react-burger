@@ -32,3 +32,9 @@ export type TUserResponse = {
 };
 
 export type TRefreshResponse = Omit<TAuthResponse, 'user'>;
+
+export type TOrderResponse = {
+  success: boolean;
+  name: string;
+  order: { number: number };
+};

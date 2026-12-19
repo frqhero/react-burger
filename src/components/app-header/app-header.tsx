@@ -6,12 +6,15 @@ import {
 } from '@krgaa/react-developer-burger-ui-components';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 
+import type { ReactNode } from 'react';
+
 import styles from './app-header.module.css';
 
-export const AppHeader = () => {
+export const AppHeader = (): ReactNode => {
   const { pathname } = useLocation();
 
-  const linkClass = (active) => `${styles.link} ${active ? styles.link_active : ''}`;
+  const linkClass = (active: boolean): string =>
+    `${styles.link} ${active ? styles.link_active : ''}`;
 
   return (
     <header className={styles.header}>

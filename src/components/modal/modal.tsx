@@ -1,5 +1,5 @@
 import { CloseIcon } from '@krgaa/react-developer-burger-ui-components';
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
 import ModalOverlay from '../modal-overlay/modal-overlay';
@@ -8,9 +8,15 @@ import styles from './modal.module.css';
 
 const modalRoot = document.getElementById('react-modals');
 
-export default function Modal({ title, onClose, children }) {
+type Props = {
+  title?: string;
+  onClose: () => void;
+  children: ReactNode;
+};
+
+export default function Modal({ title, onClose, children }: Props): ReactNode {
   useEffect(() => {
-    function closeOnEscape(event) {
+    function closeOnEscape(event: KeyboardEvent): void {
       if (event.key === 'Escape') {
         onClose();
       }
@@ -18,10 +24,14 @@ export default function Modal({ title, onClose, children }) {
 
     document.addEventListener('keydown', closeOnEscape);
 
-    return () => {
+    return (): void => {
       document.removeEventListener('keydown', closeOnEscape);
     };
   }, [onClose]);
+
+  if (!modalRoot) {
+    return null;
+  }
 
   return createPortal(
     <>
@@ -33,7 +43,7 @@ export default function Modal({ title, onClose, children }) {
           className={styles.icon}
           onClick={onClose}
         >
-          <CloseIcon />
+          <CloseIcon type="primary" />
         </button>
         {title && (
           <h2 className={`${styles.heading} text text_type_main-large`}>{title}</h2>

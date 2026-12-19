@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useEffect, useState, type ReactNode } from 'react';
+import { useSelector } from 'react-redux';
 import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 
 import { useCreateOrderMutation } from '@/api/burgerApi';
@@ -20,6 +20,7 @@ import {
   clearSelectedIngredient,
   selectIngredient,
 } from '@/services/selectedIngredient/slice';
+import { useAppDispatch } from '@/services/store';
 import { checkUserAuth } from '@/services/user/actions';
 import { selectUser } from '@/services/user/slice';
 import { AppHeader } from '@components/app-header/app-header';
@@ -28,14 +29,16 @@ import Modal from '../modal/modal';
 import OrderDetails from '../order-details/order-details';
 import { ProtectedRoute } from '../protected-route/protected-route';
 
+import type { TIngredient } from '@/types';
+
 import styles from './app.module.css';
 
-export const App = () => {
+export const App = (): ReactNode => {
   const [createOrder, orderMutation] = useCreateOrderMutation();
 
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
-  const [activeModal, setActiveModal] = useState(null);
+  const [activeModal, setActiveModal] = useState<'order' | 'ingredient' | null>(null);
 
   const user = useSelector(selectUser);
   const navigate = useNavigate();
@@ -44,7 +47,7 @@ export const App = () => {
     dispatch(checkUserAuth());
   }, [dispatch]);
 
-  function closeModal() {
+  function closeModal(): void {
     dispatch(clearSelectedIngredient());
     if (activeModal === 'order') {
       dispatch(clearConstructor());
@@ -52,12 +55,12 @@ export const App = () => {
     setActiveModal(null);
   }
 
-  function openIngredientModal(ingredient) {
+  function openIngredientModal(ingredient: TIngredient): void {
     dispatch(selectIngredient(ingredient));
     setActiveModal('ingredient');
   }
 
-  function submitOrder(bun, ingredients) {
+  function submitOrder(bun: TIngredient, ingredients: TIngredient[]): void {
     if (!user) {
       navigate('/login');
       return;

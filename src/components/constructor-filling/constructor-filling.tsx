@@ -7,9 +7,18 @@ import { useDispatch } from 'react-redux';
 
 import { reorderIngredients } from '@/services/burgerConstructor/slice';
 
+import type { ReactNode } from 'react';
+
+import type { TConstructorIngredient } from '@/types';
+
 import styles from './constructor-filling.module.css';
 
-export const ConstructorFilling = ({ ingredient, onRemove }) => {
+type Props = {
+  ingredient: TConstructorIngredient;
+  onRemove: () => void;
+};
+
+export const ConstructorFilling = ({ ingredient, onRemove }: Props): ReactNode => {
   const { uniqueId, price, name, image } = ingredient;
 
   const [{ isDragging }, dragRef] = useDrag({
@@ -24,14 +33,16 @@ export const ConstructorFilling = ({ ingredient, onRemove }) => {
 
   const [, dropTarget] = useDrop({
     accept: 'filling',
-    hover: (item) =>
+    hover: (item: TConstructorIngredient) =>
       dispatch(reorderIngredients({ draggedId: item.uniqueId, targetId: uniqueId })),
   });
 
   return (
     <li
       className={`${styles.burger_filling} ${isDragging ? styles.invisible : ''}`}
-      ref={(node) => dropTarget(dragRef(node))}
+      ref={(node) => {
+        dropTarget(dragRef(node));
+      }}
     >
       <DragIcon type="primary" />
       <ConstructorElement

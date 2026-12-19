@@ -11,6 +11,7 @@ import { API_URL } from '@/utils/constants';
 import type {
   TAuthResponse,
   TIngredient,
+  TOrderResponse,
   TRefreshResponse,
   TUser,
   TUserResponse,
@@ -182,8 +183,10 @@ export const burgerApi = createApi({
   reducerPath: 'burgerApi',
   baseQuery: fetchBaseQueryWrapper,
   endpoints: (builder) => ({
-    getIngredients: builder.query(ingredientsQuery),
-    createOrder: builder.mutation(createOrderQuery),
+    getIngredients: builder.query<TIngredient[], void>(ingredientsQuery),
+    createOrder: builder.mutation<TOrderResponse, { ingredients: string[] }>(
+      createOrderQuery
+    ),
     register: builder.mutation(registerQuery),
     login: builder.mutation(loginQuery),
     logout: builder.mutation(logoutQuery),

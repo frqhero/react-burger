@@ -1,8 +1,16 @@
 import { CheckMarkIcon, Preloader } from '@krgaa/react-developer-burger-ui-components';
 
+import type { ReactNode } from 'react';
+
+import type { useCreateOrderMutation } from '@/api/burgerApi';
+
 import styles from './order-details.module.css';
 
-export default function OrderDetails({ orderMutation }) {
+type Props = {
+  orderMutation: ReturnType<typeof useCreateOrderMutation>[1];
+};
+
+export default function OrderDetails({ orderMutation }: Props): ReactNode {
   if (orderMutation.isLoading) {
     return <Preloader />;
   }
