@@ -11,6 +11,7 @@ import { API_URL } from '@/utils/constants';
 import type {
   TAuthResponse,
   TIngredient,
+  TMessageResponse,
   TOrderResponse,
   TRefreshResponse,
   TUser,
@@ -189,9 +190,12 @@ export const burgerApi = createApi({
     ),
     register: builder.mutation(registerQuery),
     login: builder.mutation(loginQuery),
-    logout: builder.mutation(logoutQuery),
-    forgotPassword: builder.mutation(forgotPassword),
-    passwordReset: builder.mutation(passwordReset),
+    logout: builder.mutation<void, void>(logoutQuery),
+    forgotPassword: builder.mutation<TMessageResponse, string>(forgotPassword),
+    passwordReset: builder.mutation<
+      TMessageResponse,
+      { password: string; token: string }
+    >(passwordReset),
     getUser: builder.query(getUser),
     patchUser: builder.mutation(patchUser),
   }),

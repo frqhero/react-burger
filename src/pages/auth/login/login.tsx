@@ -6,6 +6,8 @@ import { useLoginMutation } from '@/api/burgerApi';
 import { useForm } from '@/hooks/useForm';
 import { setUser } from '@/services/user/slice';
 
+import type { FormEvent, ReactNode } from 'react';
+
 import styles from '../auth.module.css';
 
 const initialValues = {
@@ -13,13 +15,13 @@ const initialValues = {
   password: '',
 };
 
-export const LoginPage = () => {
+export const LoginPage = (): ReactNode => {
   const { values, handleChange } = useForm(initialValues);
 
   const [login] = useLoginMutation();
   const dispatch = useDispatch();
 
-  const onSubmit = async (e) => {
+  const onSubmit = async (e: FormEvent<HTMLFormElement>): Promise<void> => {
     e.preventDefault();
     const response = await login(values);
 
@@ -48,7 +50,9 @@ export const LoginPage = () => {
             value={values.password}
             onChange={handleChange}
           />
-          <Button extraClass={styles.button}>Войти</Button>
+          <Button extraClass={styles.button} htmlType="submit">
+            Войти
+          </Button>
 
           <div className={`${styles.form_switch_container} mt-10`}>
             <div

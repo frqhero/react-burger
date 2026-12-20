@@ -38,3 +38,8 @@ export type TOrderResponse = {
   name: string;
   order: { number: number };
 };
+
+export type TMessageResponse = {
+  success: boolean;
+  message: string;
+};

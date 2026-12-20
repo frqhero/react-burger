@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 
-export const NotFoundPage = () => {
+import type { ReactNode } from 'react';
+
+export const NotFoundPage = (): ReactNode => {
   return (
     <main className="text text_type_main-default">
       <h1 className="text text_type_main-large">404</h1>

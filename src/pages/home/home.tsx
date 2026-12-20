@@ -6,9 +6,16 @@ import { useGetIngredientsQuery } from '@/api/burgerApi';
 import { BurgerConstructor } from '@components/burger-constructor/burger-constructor';
 import { BurgerIngredients } from '@components/burger-ingredients/burger-ingredients';
 
+import type { ComponentProps, ReactNode } from 'react';
+
 import styles from './home.module.css';
 
-export const Home = ({ onIngredientClick, submitOrder }) => {
+type Props = {
+  onIngredientClick: ComponentProps<typeof BurgerIngredients>['onIngredientClick'];
+  submitOrder: ComponentProps<typeof BurgerConstructor>['submitOrder'];
+};
+
+export const Home = ({ onIngredientClick, submitOrder }: Props): ReactNode => {
   const ingredientsQuery = useGetIngredientsQuery();
 
   return (

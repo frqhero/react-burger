@@ -5,9 +5,13 @@ import { useGetIngredientsQuery } from '@/api/burgerApi';
 import IngredientDetails from '@components/ingredient-details/ingredient-details';
 import Modal from '@components/modal/modal';
 
-export const IngredientModal = () => {
+import type { ReactNode } from 'react';
+
+export const IngredientModal = (): ReactNode => {
   const navigate = useNavigate();
-  const onClose = () => navigate(-1);
+  const onClose = (): void => {
+    navigate(-1);
+  };
 
   const { data: ingredients, isLoading } = useGetIngredientsQuery();
 
@@ -21,11 +25,15 @@ export const IngredientModal = () => {
     );
   }
 
-  const ingredient = ingredients.find((ingredient) => ingredient._id === id);
+  const ingredient = (ingredients ?? []).find((ingredient) => ingredient._id === id);
 
   return (
     <Modal title="Детали ингредиента" onClose={onClose}>
-      <IngredientDetails ingredient={ingredient} />
+      {ingredient === undefined ? (
+        <p className="text text_type_main-default">Ингредиент не найден</p>
+      ) : (
+        <IngredientDetails ingredient={ingredient} />
+      )}
     </Modal>
   );
 };

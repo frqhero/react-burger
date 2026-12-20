@@ -5,11 +5,13 @@ import { usePatchUserMutation } from '@/api/burgerApi';
 import { useForm } from '@/hooks/useForm';
 import { selectUser, setUser } from '@/services/user/slice';
 
+import type { FormEvent, ReactNode } from 'react';
+
 import styles from '../../auth/auth.module.css';
 import formStyles from './form.module.css';
 
-export const ProfileFormPage = () => {
-  const user = useSelector(selectUser);
+export const ProfileFormPage = (): ReactNode => {
+  const user = useSelector(selectUser) ?? { name: '', email: '' };
   const { values, handleChange, setValues } = useForm({ ...user, password: '' });
   const [patchUser] = usePatchUserMutation();
   const dispatch = useDispatch();
@@ -17,18 +19,18 @@ export const ProfileFormPage = () => {
   const isChanged =
     values.name !== user.name || values.email !== user.email || values.password !== '';
 
-  function onCancel() {
+  function onCancel(): void {
     setValues({ ...user, password: '' });
   }
 
-  async function onSubmit(e) {
+  const onSubmit = async (e: FormEvent<HTMLFormElement>): Promise<void> => {
     e.preventDefault();
     const response = await patchUser(values);
     if (response.data) {
       setValues({ ...response.data, password: '' });
       dispatch(setUser(response.data));
     }
-  }
+  };
 
   return (
     <form className={styles.form} onSubmit={onSubmit}>

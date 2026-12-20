@@ -6,6 +6,8 @@ import { useRegisterMutation } from '@/api/burgerApi';
 import { useForm } from '@/hooks/useForm';
 import { setUser } from '@/services/user/slice';
 
+import type { FormEvent, ReactNode } from 'react';
+
 import styles from '../auth.module.css';
 
 const initialValues = {
@@ -14,12 +16,12 @@ const initialValues = {
   password: '',
 };
 
-export const RegisterPage = () => {
+export const RegisterPage = (): ReactNode => {
   const { values, handleChange } = useForm(initialValues);
   const [register] = useRegisterMutation();
   const dispatch = useDispatch();
 
-  const onSubmit = async (e) => {
+  const onSubmit = async (e: FormEvent<HTMLFormElement>): Promise<void> => {
     e.preventDefault();
     const response = await register(values);
 
@@ -54,7 +56,9 @@ export const RegisterPage = () => {
             value={values.password}
             onChange={handleChange}
           />
-          <Button extraClass={styles.button}>Зарегистрироваться</Button>
+          <Button extraClass={styles.button} htmlType="submit">
+            Зарегистрироваться
+          </Button>
           <div className={`${styles.form_switch_container} mt-10`}>
             <div
               className={`${styles.form_switch} text text_type_main-default text_color_inactive`}

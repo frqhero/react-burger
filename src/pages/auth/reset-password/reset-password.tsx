@@ -4,6 +4,8 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { usePasswordResetMutation } from '@/api/burgerApi';
 import { useForm } from '@/hooks/useForm';
 
+import type { FormEvent, ReactNode } from 'react';
+
 import styles from '../auth.module.css';
 
 const initialValues = {
@@ -11,7 +13,7 @@ const initialValues = {
   token: '',
 };
 
-export const ResetPasswordPage = () => {
+export const ResetPasswordPage = (): ReactNode => {
   const { values, handleChange } = useForm(initialValues);
   const [passwordReset] = usePasswordResetMutation();
   const navigate = useNavigate();
@@ -20,7 +22,7 @@ export const ResetPasswordPage = () => {
     return <Navigate to="/forgot-password" replace />;
   }
 
-  const onSubmit = async (e) => {
+  const onSubmit = async (e: FormEvent<HTMLFormElement>): Promise<void> => {
     e.preventDefault();
     const response = await passwordReset(values);
     if (response.data?.success) {
@@ -50,7 +52,9 @@ export const ResetPasswordPage = () => {
             onChange={handleChange}
             name="token"
           />
-          <Button extraClass={styles.button}>Сохранить</Button>
+          <Button extraClass={styles.button} htmlType="submit">
+            Сохранить
+          </Button>
 
           <div className={`${styles.form_switch_container} mt-10`}>
             <div

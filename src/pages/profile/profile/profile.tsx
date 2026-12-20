@@ -4,13 +4,15 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { useLogoutMutation } from '@/api/burgerApi';
 import { setUser } from '@/services/user/slice';
 
+import type { ReactNode } from 'react';
+
 import styles from './profile.module.css';
 
-export const ProfilePage = () => {
+export const ProfilePage = (): ReactNode => {
   const [logout] = useLogoutMutation();
   const dispatch = useDispatch();
 
-  const onClick = async () => {
+  const onClick = async (): Promise<void> => {
     const rtkResult = await logout();
     if (!rtkResult.error) {
       dispatch(setUser(null));
